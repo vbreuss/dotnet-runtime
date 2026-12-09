@@ -26,8 +26,14 @@ namespace System.IO.Tests
 
         protected abstract bool CanBeReadOnly { get; }
 
+        protected virtual bool IsDirectory => false;
+
+        /// <summary>Whether the time setters throw for a missing item instead of creating it.</summary>
+        protected virtual bool SetterRequiresExistingItem => true;
+
         protected abstract T GetExistingItem(bool readOnly = false);
         protected abstract T GetMissingItem();
+        protected abstract T GetItemInMissingDirectory();
 
         protected abstract T CreateSymlink(string path, string pathToTarget);
 
@@ -308,6 +314,30 @@ namespace System.IO.Tests
                         : DateTime.FromFileTimeUtc(0).Ticks,
                     function.Getter(item).Ticks);
             });
+        }
+
+        [Fact]
+        public void SetTime_MissingItem_Throws()
+        {
+            if (!SetterRequiresExistingItem) return;
+            T item = GetMissingItem();
+
+            Assert.All(TimeFunctions(), (function) =>
+            {
+                if (IsDirectory)
+                    Assert.Throws<DirectoryNotFoundException>(() => function.Setter(item, DateTime.Now));
+                else
+                    Assert.Throws<FileNotFoundException>(() => function.Setter(item, DateTime.Now));
+            });
+        }
+
+        [Fact]
+        public void SetTime_MissingParentDirectory_ThrowsDirectoryNotFoundException()
+        {
+            T item = GetItemInMissingDirectory();
+
+            Assert.All(TimeFunctions(), (function) =>
+                Assert.Throws<DirectoryNotFoundException>(() => function.Setter(item, DateTime.Now)));
         }
     }
 }

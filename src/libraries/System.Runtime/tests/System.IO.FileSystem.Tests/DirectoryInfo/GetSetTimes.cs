@@ -9,9 +9,13 @@ namespace System.IO.Tests
     {
         protected override bool CanBeReadOnly => false;
 
+        protected override bool IsDirectory => true;
+
         protected override DirectoryInfo GetExistingItem(bool _) => Directory.CreateDirectory(GetTestFilePath());
 
         protected override DirectoryInfo GetMissingItem() => new DirectoryInfo(GetTestFilePath());
+
+        protected override DirectoryInfo GetItemInMissingDirectory() => new DirectoryInfo(Path.Combine(GetTestFilePath(), "item"));
 
         protected override DirectoryInfo CreateSymlink(string path, string pathToTarget) => (DirectoryInfo)Directory.CreateSymbolicLink(path, pathToTarget);
 

@@ -63,6 +63,8 @@ namespace System.IO.Tests
 
         protected override FileInfo GetMissingItem() => new FileInfo(GetTestFilePath());
 
+        protected override FileInfo GetItemInMissingDirectory() => new FileInfo(Path.Combine(GetTestFilePath(), "item"));
+
         protected override string GetItemPath(FileInfo item) => item.FullName;
 
         protected override void InvokeCreate(FileInfo item) => item.Create();

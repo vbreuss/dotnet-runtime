@@ -568,7 +568,7 @@ namespace System.IO
         }
 
         public static void SetAttributes(string path, FileAttributes fileAttributes)
-            => FileSystem.SetAttributes(Path.GetFullPath(path), fileAttributes);
+            => FileSystem.SetAttributes(Path.GetFullPath(path), fileAttributes, asDirectory: false);
 
         /// <summary>
         /// Sets the specified <see cref="FileAttributes"/> of the file or directory associated to <paramref name="fileHandle"/>.

@@ -172,7 +172,7 @@ namespace System.IO
                     Interop.ErrorInfo errno = Interop.Sys.GetLastErrorInfo();
                     if (errno.Error == Interop.Error.ENOENT)
                     {
-                        throw Interop.GetExceptionForIoErrno(errno, destBackupFullPath);
+                        throw Interop.GetExceptionForIoErrno(errno, destFullPath);
                     }
                 }
             }
@@ -592,8 +592,8 @@ namespace System.IO
         public static FileAttributes GetAttributes(SafeFileHandle fileHandle)
             => default(FileStatus).GetAttributes(fileHandle);
 
-        public static void SetAttributes(string fullPath, FileAttributes attributes)
-            => default(FileStatus).SetAttributes(fullPath, attributes, asDirectory: false);
+        public static void SetAttributes(string fullPath, FileAttributes attributes, bool asDirectory)
+            => default(FileStatus).SetAttributes(fullPath, attributes, asDirectory);
 
         public static void SetAttributes(SafeFileHandle fileHandle, FileAttributes attributes)
             => default(FileStatus).SetAttributes(fileHandle, attributes, asDirectory: false);

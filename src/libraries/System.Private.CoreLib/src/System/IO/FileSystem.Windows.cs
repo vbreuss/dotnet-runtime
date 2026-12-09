@@ -91,8 +91,31 @@ namespace System.IO
 
             if (!Interop.Kernel32.ReplaceFile(destFullPath, sourceFullPath, destBackupFullPath, flags, IntPtr.Zero, IntPtr.Zero))
             {
-                throw Win32Marshal.GetExceptionForWin32Error(Marshal.GetLastPInvokeError());
+                int errorCode = Marshal.GetLastPInvokeError();
+                if (errorCode is Interop.Errors.ERROR_FILE_NOT_FOUND or Interop.Errors.ERROR_PATH_NOT_FOUND or Interop.Errors.ERROR_UNABLE_TO_REMOVE_REPLACED)
+                {
+                    // Same order as the Unix implementation, so both report the same missing path.
+                    ThrowIfNotFound(sourceFullPath);
+                    if (destBackupFullPath is not null)
+                        ThrowIfDirectoryMissing(Path.GetDirectoryName(destBackupFullPath), destBackupFullPath);
+                    ThrowIfNotFound(destFullPath);
+                }
+
+                throw Win32Marshal.GetExceptionForWin32Error(errorCode);
             }
+        }
+
+        private static void ThrowIfNotFound(string fullPath)
+        {
+            ThrowIfDirectoryMissing(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(fullPath)), fullPath);
+            if (!Path.Exists(fullPath))
+                throw Win32Marshal.GetExceptionForWin32Error(Interop.Errors.ERROR_FILE_NOT_FOUND, fullPath);
+        }
+
+        private static void ThrowIfDirectoryMissing(string? directory, string fullPath)
+        {
+            if (directory is not null && !DirectoryExists(directory))
+                throw Win32Marshal.GetExceptionForWin32Error(Interop.Errors.ERROR_PATH_NOT_FOUND, fullPath);
         }
 
         public static void DeleteFile(string fullPath)
@@ -239,6 +262,9 @@ namespace System.IO
                 // probably be consistent w/ every other directory.
                 if (!asDirectory && errorCode == Interop.Errors.ERROR_PATH_NOT_FOUND && fullPath.Equals(Directory.GetDirectoryRoot(fullPath)))
                     errorCode = Interop.Errors.ERROR_ACCESS_DENIED;
+
+                if (asDirectory && errorCode == Interop.Errors.ERROR_FILE_NOT_FOUND)
+                    errorCode = Interop.Errors.ERROR_PATH_NOT_FOUND;
 
                 handle.Dispose();
                 throw Win32Marshal.GetExceptionForWin32Error(errorCode, fullPath);
@@ -440,7 +466,7 @@ namespace System.IO
             }
         }
 
-        public static void SetAttributes(string fullPath, FileAttributes attributes)
+        public static void SetAttributes(string fullPath, FileAttributes attributes, bool asDirectory)
         {
             if (Interop.Kernel32.SetFileAttributes(fullPath, (int)attributes))
             {
@@ -450,6 +476,8 @@ namespace System.IO
             int errorCode = Marshal.GetLastPInvokeError();
             if (errorCode == Interop.Errors.ERROR_INVALID_PARAMETER)
                 throw new ArgumentException(SR.Arg_InvalidFileAttrs, nameof(attributes));
+            if (asDirectory && errorCode == Interop.Errors.ERROR_FILE_NOT_FOUND)
+                errorCode = Interop.Errors.ERROR_PATH_NOT_FOUND;
             throw Win32Marshal.GetExceptionForWin32Error(errorCode, fullPath);
         }
 

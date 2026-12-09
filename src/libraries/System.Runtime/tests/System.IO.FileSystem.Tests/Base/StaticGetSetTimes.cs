@@ -9,6 +9,8 @@ namespace System.IO.Tests
     {
         protected override string GetMissingItem() => GetTestFilePath();
 
+        protected override string GetItemInMissingDirectory() => Path.Combine(GetTestFilePath(), "item");
+
         protected override string GetItemPath(string item) => item;
 
         [Fact]

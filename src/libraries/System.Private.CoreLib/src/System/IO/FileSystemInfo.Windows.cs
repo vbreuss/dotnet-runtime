@@ -57,7 +57,7 @@ namespace System.IO
             }
             set
             {
-                FileSystem.SetAttributes(FullPath, value);
+                FileSystem.SetAttributes(FullPath, value, this is DirectoryInfo);
                 _dataInitialized = -1;
             }
         }

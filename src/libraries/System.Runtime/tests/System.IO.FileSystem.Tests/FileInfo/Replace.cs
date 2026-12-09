@@ -53,6 +53,41 @@ namespace System.IO.Tests
             Assert.Equal(destContents, File.ReadAllBytes(destBackupPath));
         }
 
+        [Fact]
+        public void NonExistentSourceDirectory_ThrowsDirectoryNotFoundException()
+        {
+            string src = Path.Combine(GetTestFilePath(), "source");
+            string dest = GetTestFilePath();
+            File.Create(dest).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, dest, null));
+            Assert.Equal(src, ex.DirectoryPath);
+        }
+
+        [Fact]
+        public void NonExistentDestDirectory_ThrowsDirectoryNotFoundException()
+        {
+            string src = GetTestFilePath();
+            string dest = Path.Combine(GetTestFilePath(), "dest");
+            File.Create(src).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, dest, null));
+            Assert.Equal(dest, ex.DirectoryPath);
+        }
+
+        [Fact]
+        public void NonExistentBackupDirectory_ThrowsDirectoryNotFoundException()
+        {
+            string src = GetTestFilePath();
+            string dest = GetTestFilePath();
+            string backup = Path.Combine(GetTestFilePath(), "backup");
+            File.Create(src).Dispose();
+            File.Create(dest).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, dest, backup));
+            Assert.Equal(backup, ex.DirectoryPath);
+        }
+
         private FileInfo Replace(string source, string dest, string destBackup)
         {
             return new FileInfo(source).Replace(dest, destBackup);

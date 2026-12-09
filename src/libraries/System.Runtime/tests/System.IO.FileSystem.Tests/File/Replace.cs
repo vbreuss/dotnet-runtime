@@ -79,17 +79,118 @@ namespace System.IO.Tests
         [Fact]
         public void NonExistentSourcePath_ThrowsException()
         {
+            string src = GetTestFilePath();
             string dest = GetTestFilePath();
             File.Create(dest).Dispose();
-            Assert.Throws<FileNotFoundException>(() => Replace(GetTestFilePath(), dest, null));
+
+            FileNotFoundException ex = Assert.Throws<FileNotFoundException>(() => Replace(src, dest, null));
+            Assert.Equal(src, ex.FileName);
         }
 
         [Fact]
         public void NonExistentDestPath_ThrowsException()
         {
             string src = GetTestFilePath();
+            string dest = GetTestFilePath();
             File.Create(src).Dispose();
-            Assert.Throws<FileNotFoundException>(() => Replace(src, GetTestFilePath(), null));
+
+            FileNotFoundException ex = Assert.Throws<FileNotFoundException>(() => Replace(src, dest, null));
+            Assert.Equal(dest, ex.FileName);
+        }
+
+        [Fact]
+        public void NonExistentDestPathWithBackup_ThrowsFileNotFoundException()
+        {
+            string src = GetTestFilePath();
+            string dest = GetTestFilePath();
+            string backup = GetTestFilePath();
+            File.Create(src).Dispose();
+
+            FileNotFoundException ex = Assert.Throws<FileNotFoundException>(() => Replace(src, dest, backup));
+            Assert.Equal(dest, ex.FileName);
+        }
+
+        [Fact]
+        public void NonExistentSourcePathWithTrailingSeparator_ThrowsFileNotFoundException()
+        {
+            string src = GetTestFilePath() + Path.DirectorySeparatorChar;
+            string dest = GetTestFilePath();
+            File.Create(dest).Dispose();
+
+            FileNotFoundException ex = Assert.Throws<FileNotFoundException>(() => Replace(src, dest, null));
+            Assert.Equal(src, ex.FileName);
+        }
+
+        [Fact]
+        public void NonExistentDestPathWithTrailingSeparator_ThrowsFileNotFoundException()
+        {
+            string src = GetTestFilePath();
+            string dest = GetTestFilePath() + Path.DirectorySeparatorChar;
+            File.Create(src).Dispose();
+
+            FileNotFoundException ex = Assert.Throws<FileNotFoundException>(() => Replace(src, dest, null));
+            Assert.Equal(dest, ex.FileName);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void NonExistentSourceDirectory_ThrowsDirectoryNotFoundException(bool ignoreMetadataErrors)
+        {
+            string src = Path.Combine(GetTestFilePath(), "source");
+            string dest = GetTestFilePath();
+            File.Create(dest).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, dest, null, ignoreMetadataErrors));
+            Assert.Equal(src, ex.DirectoryPath);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void NonExistentDestDirectory_ThrowsDirectoryNotFoundException(bool ignoreMetadataErrors)
+        {
+            string src = GetTestFilePath();
+            string dest = Path.Combine(GetTestFilePath(), "dest");
+            File.Create(src).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, dest, null, ignoreMetadataErrors));
+            Assert.Equal(dest, ex.DirectoryPath);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void NonExistentBackupDirectory_ThrowsDirectoryNotFoundException(bool ignoreMetadataErrors)
+        {
+            string src = GetTestFilePath();
+            string dest = GetTestFilePath();
+            string backup = Path.Combine(GetTestFilePath(), "backup");
+            File.Create(src).Dispose();
+            File.Create(dest).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, dest, backup, ignoreMetadataErrors));
+            Assert.Equal(backup, ex.DirectoryPath);
+        }
+
+        [Fact]
+        public void NonExistentSourceFileAndDestDirectory_ReportsSource()
+        {
+            string src = GetTestFilePath();
+
+            FileNotFoundException ex = Assert.Throws<FileNotFoundException>(() => Replace(src, Path.Combine(GetTestFilePath(), "dest"), null));
+            Assert.Equal(src, ex.FileName);
+        }
+
+        [Fact]
+        public void NonExistentDestFileAndBackupDirectory_ReportsBackup()
+        {
+            string src = GetTestFilePath();
+            string backup = Path.Combine(GetTestFilePath(), "backup");
+            File.Create(src).Dispose();
+
+            DirectoryNotFoundException ex = Assert.Throws<DirectoryNotFoundException>(() => Replace(src, GetTestFilePath(), backup));
+            Assert.Equal(backup, ex.DirectoryPath);
         }
 
         [Fact]

@@ -26,7 +26,10 @@ namespace System.IO.Tests
         public void SetAttributes_MissingFile(char trailingChar)
         {
             if (!CanBeReadOnly) return;
-            Assert.Throws<FileNotFoundException>(() => SetAttributes(GetTestFilePath() + trailingChar, FileAttributes.ReadOnly));
+            if (IsDirectory)
+                Assert.Throws<DirectoryNotFoundException>(() => SetAttributes(GetTestFilePath() + trailingChar, FileAttributes.ReadOnly));
+            else
+                Assert.Throws<FileNotFoundException>(() => SetAttributes(GetTestFilePath() + trailingChar, FileAttributes.ReadOnly));
         }
 
         [Theory, MemberData(nameof(TrailingCharacters))]

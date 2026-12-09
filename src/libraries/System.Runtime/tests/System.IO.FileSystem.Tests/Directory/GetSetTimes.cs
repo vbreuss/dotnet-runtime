@@ -9,6 +9,8 @@ namespace System.IO.Tests
     {
         protected override bool CanBeReadOnly => false;
 
+        protected override bool IsDirectory => true;
+
         protected override string GetExistingItem(bool _) => Directory.CreateDirectory(GetTestFilePath()).FullName;
 
         protected override string CreateSymlink(string path, string pathToTarget) => Directory.CreateSymbolicLink(path, pathToTarget).FullName;

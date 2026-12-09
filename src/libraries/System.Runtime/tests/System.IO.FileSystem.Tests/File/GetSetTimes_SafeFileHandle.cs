@@ -20,6 +20,9 @@ namespace System.IO.Tests
 
         protected override bool ApiTargetsLink => false;
 
+        /// <summary>The setters open the item with <see cref="FileMode.OpenOrCreate"/>, so a missing item is created.</summary>
+        protected override bool SetterRequiresExistingItem => false;
+
         protected override void SetCreationTime(string path, DateTime creationTime)
         {
             using SafeFileHandle fileHandle = OpenFileHandle(path, FileAccess.ReadWrite);

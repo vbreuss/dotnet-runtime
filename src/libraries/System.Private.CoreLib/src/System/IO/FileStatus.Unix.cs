@@ -241,7 +241,7 @@ namespace System.IO
             EnsureCachesInitialized(handle, path);
 
             if (!EntryExists)
-                ThrowNotFound(path);
+                ThrowNotFound(path, asDirectory);
 
             if (Interop.Sys.CanSetHiddenFlag)
             {
@@ -386,7 +386,7 @@ namespace System.IO
             EnsureCachesInitialized(handle, path);
 
             if (!EntryExists)
-                ThrowNotFound(path);
+                ThrowNotFound(path, asDirectory);
 
             // we use utimes()/utimensat() to set the accessTime and writeTime
             Interop.Sys.TimeSpec* buf = stackalloc Interop.Sys.TimeSpec[2];
@@ -578,10 +578,10 @@ namespace System.IO
             return (time.UtcDateTime.Ticks - DateTimeOffset.UnixEpoch.Ticks - seconds * TimeSpan.TicksPerSecond) * NanosecondsPerTick;
         }
 
-        private void ThrowNotFound(string? path)
+        private void ThrowNotFound(string? path, bool asDirectory)
         {
             Interop.Error error = _state == InitializedNotExistsNotADir ? Interop.Error.ENOTDIR : Interop.Error.ENOENT;
-            throw Interop.GetExceptionForIoErrno(new Interop.ErrorInfo(error), path);
+            throw Interop.GetExceptionForIoErrno(new Interop.ErrorInfo(error), path, asDirectory);
         }
     }
 }
